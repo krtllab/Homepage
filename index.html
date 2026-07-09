@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homepage</title>
+  <style>
+    /* ===== Reset & Base Styling ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0d0d;
+      --panel: #161616;
+      --panel-light: #1e1e1e;
+      --border: #2a2a2a;
+      --border-focus: #3d3d3d;
+      --text: #e8e8e8;
+      --text-dim: #6e6e6e;
+      --accent: #4ade80;
+      --accent-dim: #22c55e;
+      --danger: #f87171;
+      --shadow: 0 0 0 1px var(--border), 0 12px 32px rgba(0,0,0,0.45);
+      --shadow-focus: 0 0 0 1px var(--border-focus), 0 0 0 3px rgba(74,222,128,0.15), 0 16px 40px rgba(0,0,0,0.55);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, #1a1a1a 0%, var(--bg) 55%);
+      font-family: var(--sans);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      line-height: 1.45;
+    }
+
+    /* ===== Scrollbar (subtle terminal look) ===== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #2f2f2f; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f3f; }
+
+    /* ===== Main Responsive Container ===== */
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    /* ===== Header / Status Bar ===== */
+    .status-bar {
+      width: 100%;
+      max-width: 1300px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+      user-select: none;
+    }
+
+    .status-bar .left, .status-bar .right { display: flex; align-items: center; gap: 14px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    /* ===== Search Box (Terminal Prompt) ===== */
+    .search-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 680px;
+      min-height: 56px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      box-shadow: var(--shadow);
+      transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+      position: relative;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: var(--shadow-focus);
+      transform: translateY(-1px);
+    }
+
+    .search-prompt {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      height: 100%;
+      min-height: 54px;
+      font-size: 15px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .search-box input::placeholder { color: var(--text-dim); }
+
+    .search-hint {
+      position: absolute;
+      right: 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      opacity: 1;
+      transition: opacity .2s ease;
+      pointer-events: none;
+    }
+    .search-box:focus-within .search-hint { opacity: 0; }
+
+    /* ===== Section Panels ===== */
+    .panel {
+      width: 100%;
+      max-width: 1300px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--panel-light);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title::before {
+      content: '';
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    /* ===== Dynamic Icon Grid ===== */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .icon-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      outline: none;
+      position: relative;
+    }
+
+    .icon-item:hover, .icon-item:focus-visible, .icon-item.active {
+      background: var(--panel-light);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .icon-item:focus-visible, .icon-item.active {
+      border-color: var(--accent-dim);
+      box-shadow: 0 0 0 1px var(--accent-dim);
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .icon-item:hover .icon-box, .icon-item:focus-visible .icon-box, .icon-item.active .icon-box {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 1px var(--accent-dim);
+    }
+
+    .icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .icon-item .label {
+      font-size: 14px;
+      color: var(--text-dim);
+      transition: color .15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-item:hover .label, .icon-item:focus-visible .label, .icon-item.active .label {
+      color: var(--text);
+    }
+
+    .icon-item .key-hint {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      opacity: 0;
+      transition: opacity .15s ease;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    .icon-item:hover .key-hint, .icon-item:focus-visible .key-hint, .icon-item.active .key-hint {
+      opacity: 1;
+    }
+
+    /* Fallback text inside icon boxes */
+    .fallback-text {
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .fallback-text-large {
+      font-family: var(--sans);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* ===== Bottom Bar ===== */
+    .bottom-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1300px;
+      margin-bottom: 10px;
+    }
+
+    .icon-bottom {
+      width: 84px;
+      height: 84px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+      box-shadow: var(--shadow);
+      outline: none;
+      position: relative;
+    }
+
+    .icon-bottom:hover, .icon-bottom:focus-visible, .icon-bottom.active {
+      transform: translateY(-4px);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 1px var(--accent-dim), 0 16px 40px rgba(0,0,0,0.55);
+    }
+
+    .icon-bottom img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .icon-bottom .key-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 5px;
+      opacity: 1;
+    }
+
+    /* ===== Footer / Help Bar ===== */
+    .help-bar {
+      width: 100%;
+      max-width: 1300px;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .help-bar kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      padding: 2px 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* ===== Empty / Filter state ===== */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    /* ===== Responsive Media Queries ===== */
+    @media (max-width: 768px) {
+      body { padding: 20px 14px; }
+      .container { gap: 22px; }
+      .status-bar { font-size: 11px; padding: 8px 10px; }
+      .icon-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+      .icon-box { width: 40px; height: 40px; min-width: 40px; }
+      .icon-bottom { width: 72px; height: 72px; }
+      .panel-body { padding: 14px; }
+      .help-bar { gap: 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .icon-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+      .icon-item {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 6px;
+        padding: 10px 8px;
+      }
+      .icon-box { width: 40px; height: 40px; min-width: 40px; }
+      .icon-item .label { font-size: 12px; width: 100%; }
+      .icon-item .key-hint { display: none; }
+      .icon-bottom { width: 60px; height: 60px; border-radius: var(--radius-sm); }
+      .icon-bottom .key-hint { font-size: 9px; padding: 1px 4px; bottom: 4px; right: 4px; }
+      .bottom-bar { gap: 10px; }
+      .search-box { min-height: 50px; }
+      .search-box input { min-height: 48px; font-size: 16px; }
+      .search-prompt { font-size: 13px; }
+      .fallback-text { font-size: 16px; }
+      .fallback-text-large { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== Status Bar ===== -->
+  <div class="status-bar" aria-label="Status bar">
+    <div class="left">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText">online</span>
+      <span id="clock">--:--</span>
+    </div>
+    <div class="right">
+      <span>home@v1.0</span>
+      <span id="shortcutCount">0 shortcuts</span>
+    </div>
+  </div>
+
+  <!-- ===== Search Box ===== -->
+  <div class="search-container">
+    <form class="search-box" action="https://www.google.com/search" method="GET" target="_blank" id="searchForm">
+      <span class="search-prompt">$</span>
+      <input type="text" name="q" placeholder="Search Google or type '?' for help" autocomplete="off" autofocus id="searchInput">
+      <span class="search-hint">press / to focus</span>
+    </form>
+  </div>
+
+  <!-- ===== Grid Icon Link (Responsive) ===== -->
+  <section class="panel" aria-label="Shortcuts">
+    <div class="panel-header">
+      <span class="panel-title">links</span>
+      <span id="gridFilterLabel">all</span>
+    </div>
+    <div class="panel-body">
+      <div class="icon-grid" id="iconGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== Bottom Bar Icon ===== -->
+  <section class="panel" aria-label="Favorites">
+    <div class="panel-header">
+      <span class="panel-title">favorites</span>
+      <span>quick access</span>
+    </div>
+    <div class="panel-body">
+      <div class="bottom-bar" id="bottomBar"></div>
+    </div>
+  </section>
+
+  <!-- ===== Help Bar ===== -->
+  <div class="help-bar" aria-label="Keyboard shortcuts">
+    <span><kbd>/</kbd> focus search</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> navigate</span>
+    <span><kbd>enter</kbd> open</span>
+    <span><kbd>esc</kbd> clear</span>
+    <span><kbd>1</kbd>–<kbd>9</kbd> favorites</span>
+  </div>
+
+</div>
+
+<script>
+  // ==========================================
+  // CONFIGURATION (EASY TO EDIT / MUDAH DIEDIT)
+  // ==========================================
+
+  // 1. Grid Links (Main Shortcuts in the Center)
+  // Format: { name: "Nama Tampilan", url: "https://alamat-web.com", icon: "Resource/nama_file.png" }
+  const GRID_LINKS = [
+    { name: "Facebook", url: "https://facebook.com", icon: "Resource/fb.png" },
+    { name: "Twitter / X", url: "https://twitter.com", icon: "Resource/twitter.png" },
+    { name: "Instagram", url: "https://instagram.com", icon: "Resource/instagram.png" },
+    { name: "WhatsApp Web", url: "https://web.whatsapp.com", icon: "Resource/whatsapp.png" },
+    { name: "Telegram Web", url: "https://web.telegram.org", icon: "Resource/telegram.png" },
+    { name: "ChatGPT", url: "https://chatgpt.com", icon: "Resource/ChatGPT.png" },
+    { name: "Claude AI", url: "https://claude.ai", icon: "Resource/Claude.png" },
+    { name: "Gemini AI", url: "https://gemini.google.com", icon: "Resource/Gemini.png" },
+    { name: "Kimi AI", url: "https://www.kimi.com", icon: "Resource/kimi.png" },
+    { name: "Google Drive", url: "https://drive.google.com", icon: "Resource/g drive.png" },
+    { name: "Google Maps", url: "https://maps.google.com", icon: "Resource/Maps.png" },
+    { name: "Spotify", url: "https://open.spotify.com", icon: "Resource/spotify.png" },
+    { name: "Pinterest", url: "https://pinterest.com", icon: "Resource/pinterest.png" },
+    { name: "Dribbble", url: "https://dribbble.com", icon: "Resource/dribbble.png" },
+    { name: "DeviantArt", url: "https://deviantart.com", icon: "Resource/DeviantArt.png" },
+    { name: "99designs", url: "https://99designs.com", icon: "Resource/99des.png" },
+    { name: "Fiverr", url: "https://fiverr.com", icon: "Resource/fiverr.jpg" },
+    { name: "Gumroad", url: "https://gumroad.com", icon: "Resource/gumroad1.png" },
+    { name: "Magnific Contributor", url: "https://contributor.magnific.com/dashboard", icon: "Resource/magnific-logo.png" },
+    { name: "Adobe Stock Contributor", url: "https://contributor.stock.adobe.com/en/account", icon: "Resource/AdobeStock.png" },
+    { name: "GitHub Desktop", url: "https://github.com", icon: "Resource/GitHub Desktop.png" }
+  ];
+
+  // 2. Bottom Bar Links (Large Icons at the Bottom)
+  const BOTTOM_LINKS = [
+    { name: "Behance", url: "https://behance.com", icon: "Resource/behance.png" },
+    { name: "YouTube", url: "https://youtube.com", icon: "Resource/youtube.png" },
+    { name: "Gmail", url: "https://mail.google.com", icon: "Resource/gmail1.png" },
+    { name: "Google Search", url: "https://google.com", icon: "Resource/google.png" },
+    { name: "Gemini", url: "https://gemini.google.com", icon: "Resource/Gemini.png" },
+    { name: "Google Translate", url: "https://translate.google.com", icon: "Resource/translate.png" }
+  ];
+
+  // ===================================================
+  // RENDER LOGIC
+  // ===================================================
+
+  const gridContainer = document.getElementById('iconGrid');
+  const bottomBarContainer = document.getElementById('bottomBar');
+  const searchInput = document.getElementById('searchInput');
+  const searchForm = document.getElementById('searchForm');
+  const clockEl = document.getElementById('clock');
+  const statusText = document.getElementById('statusText');
+  const shortcutCountEl = document.getElementById('shortcutCount');
+  const gridFilterLabel = document.getElementById('gridFilterLabel');
+
+  let gridItems = [];
+  let bottomItems = [];
+  let activeIndex = -1; // -1 = search box
+
+  const getFallbackGradient = (name) => {
+    const gradients = [
+      'linear-gradient(135deg, #2a2a2a 0%, #111 100%)',
+      'linear-gradient(135deg, #1f2937 0%, #111827 100%)',
+      'linear-gradient(135deg, #312e81 0%, #1e1b4b 100%)',
+      'linear-gradient(135deg, #064e3b 0%, #022c22 100%)',
+      'linear-gradient(135deg, #7c2d12 0%, #431407 100%)'
+    ];
+    let charSum = 0;
+    for (let i = 0; i < name.length; i++) charSum += name.charCodeAt(i);
+    return gradients[charSum % gradients.length];
+  };
+
+  function slugify(name) {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function renderGrid(links) {
+    gridContainer.innerHTML = '';
+    gridItems = [];
+
+    if (links.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'no matching shortcuts found';
+      gridContainer.appendChild(empty);
+      return;
+    }
+
+    links.forEach((item, idx) => {
+      const a = document.createElement('a');
+      a.className = 'icon-item';
+      a.href = item.url;
+      a.target = '_blank';
+      a.title = `${item.name} — Enter to open`;
+      a.dataset.index = idx;
+      a.dataset.name = slugify(item.name);
+
+      const box = document.createElement('div');
+      box.className = 'icon-box';
+
+      if (item.icon) {
+        const img = document.createElement('img');
+        img.src = item.icon;
+        img.alt = item.name;
+        img.onerror = function() {
+          this.style.display = 'none';
+          box.style.background = getFallbackGradient(item.name);
+          box.innerHTML = `<span class="fallback-text">${item.name.charAt(0).toUpperCase()}</span>`;
+        };
+        box.appendChild(img);
+      } else {
+        box.style.background = getFallbackGradient(item.name);
+        box.innerHTML = `<span class="fallback-text">${item.name.charAt(0).toUpperCase()}</span>`;
+      }
+
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = item.name;
+
+      const keyHint = document.createElement('span');
+      keyHint.className = 'key-hint';
+      keyHint.textContent = idx < 9 ? `ctrl+${idx + 1}` : '';
+
+      a.appendChild(box);
+      a.appendChild(label);
+      a.appendChild(keyHint);
+
+      a.addEventListener('mouseenter', () => {
+        activeIndex = idx;
+        updateActiveState();
+      });
+
+      gridContainer.appendChild(a);
+      gridItems.push(a);
+    });
+  }
+
+  function renderBottom(links) {
+    bottomBarContainer.innerHTML = '';
+    bottomItems = [];
+
+    links.forEach((item, idx) => {
+      const a = document.createElement('a');
+      a.className = 'icon-bottom';
+      a.href = item.url;
+      a.target = '_blank';
+      a.title = `${item.name} — press ${idx + 1} to open`;
+      a.dataset.index = idx;
+
+      if (item.icon) {
+        const img = document.createElement('img');
+        img.src = item.icon;
+        img.alt = item.name;
+        img.onerror = function() {
+          this.style.display = 'none';
+          a.style.background = 'linear-gradient(135deg, #2a2a2a 0%, #111 100%)';
+          a.innerHTML = `<span class="fallback-text-large">${item.name.charAt(0).toUpperCase()}</span><span class="key-hint">${idx + 1}</span>`;
+        };
+        a.appendChild(img);
+      } else {
+        a.style.background = 'linear-gradient(135deg, #2a2a2a 0%, #111 100%)';
+      }
+
+      const keyHint = document.createElement('span');
+      keyHint.className = 'key-hint';
+      keyHint.textContent = idx + 1;
+      a.appendChild(keyHint);
+
+      a.addEventListener('mouseenter', () => {
+        activeIndex = GRID_LINKS.length + idx;
+        updateActiveState();
+      });
+
+      bottomBarContainer.appendChild(a);
+      bottomItems.push(a);
+    });
+  }
+
+  function updateActiveState() {
+    [...gridItems, ...bottomItems].forEach((el, i) => {
+      const expected = i < gridItems.length ? i : i - gridItems.length + GRID_LINKS.length;
+      el.classList.toggle('active', i === activeIndex || (activeIndex >= GRID_LINKS.length && i === activeIndex));
+    });
+
+    // Simplify: activeIndex maps directly to combined array
+    const all = [...gridItems, ...bottomItems];
+    all.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
+  }
+
+  function filterLinks(query) {
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? GRID_LINKS.filter(item => item.name.toLowerCase().includes(q) || slugify(item.name).includes(q))
+      : GRID_LINKS;
+    renderGrid(filtered);
+    gridFilterLabel.textContent = q ? `filter: "${q}" (${filtered.length})` : 'all';
+    activeIndex = -1;
+    updateActiveState();
+  }
+
+  function updateClock() {
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ===================================================
+  // EVENTS
+  // ===================================================
+
+  // Search filtering
+  searchInput.addEventListener('input', (e) => {
+    filterLinks(e.target.value);
+  });
+
+  searchInput.addEventListener('focus', () => {
+    activeIndex = -1;
+    updateActiveState();
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    // Focus search with /
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      activeIndex = -1;
+      updateActiveState();
+      return;
+    }
+
+    // Escape clears search / blur
+    if (e.key === 'Escape') {
+      if (document.activeElement === searchInput && searchInput.value) {
+        searchInput.value = '';
+        filterLinks('');
+      } else {
+        searchInput.blur();
+        activeIndex = -1;
+        updateActiveState();
+      }
+      return;
+    }
+
+    // If search is focused and has text, let normal typing happen (except navigation)
+    if (document.activeElement === searchInput && searchInput.value.trim()) {
+      if (e.key === 'Enter') {
+        searchForm.submit();
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = 0;
+        updateActiveState();
+        gridItems[0]?.focus();
+        return;
+      }
+      return;
+    }
+
+    const all = [...gridItems, ...bottomItems];
+    if (all.length === 0) return;
+
+    // Number keys open bottom bar favorites
+    if (!e.ctrlKey && !e.altKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+      const favIdx = parseInt(e.key, 10) - 1;
+      if (bottomItems[favIdx]) {
+        e.preventDefault();
+        bottomItems[favIdx].click();
+      }
+      return;
+    }
+
+    // Ctrl+number opens grid items
+    if (e.ctrlKey && /^[1-9]$/.test(e.key)) {
+      const gridIdx = parseInt(e.key, 10) - 1;
+      if (gridItems[gridIdx]) {
+        e.preventDefault();
+        gridItems[gridIdx].click();
+      }
+      return;
+    }
+
+    // Navigation
+    if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key)) {
+      if (document.activeElement === searchInput && e.key !== 'Tab') {
+        e.preventDefault();
+      }
+
+      if (e.key === 'Enter') {
+        if (activeIndex >= 0 && all[activeIndex]) {
+          all[activeIndex].click();
+        } else if (document.activeElement === searchInput) {
+          searchForm.submit();
+        }
+        return;
+      }
+
+      if (activeIndex < 0) activeIndex = 0;
+
+      const cols = Math.max(1, Math.floor(gridContainer.offsetWidth / 240));
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          if (activeIndex < gridItems.length - 1) {
+            activeIndex = Math.min(activeIndex + cols, gridItems.length - 1);
+          } else if (activeIndex < GRID_LINKS.length + bottomItems.length - 1) {
+            activeIndex = GRID_LINKS.length;
+          }
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          if (activeIndex >= GRID_LINKS.length) {
+            activeIndex = Math.max(0, gridItems.length - cols);
+          } else {
+            activeIndex = Math.max(0, activeIndex - cols);
+          }
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          activeIndex = Math.min(activeIndex + 1, all.length - 1);
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          activeIndex = Math.max(activeIndex - 1, 0);
+          break;
+        case 'Tab':
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % all.length;
+          break;
+      }
+
+      updateActiveState();
+      all[activeIndex]?.focus({ preventScroll: true });
+      all[activeIndex]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+
+  // Initialize
+  renderGrid(GRID_LINKS);
+  renderBottom(BOTTOM_LINKS);
+  shortcutCountEl.textContent = `${GRID_LINKS.length + BOTTOM_LINKS.length} shortcuts`;
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Update online status
+  window.addEventListener('online', () => { statusText.textContent = 'online'; });
+  window.addEventListener('offline', () => { statusText.textContent = 'offline'; });
+</script>
+</body>
+</html>
